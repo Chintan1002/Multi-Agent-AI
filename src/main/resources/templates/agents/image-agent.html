@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusFlow — Image Architect Agent</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    colors: { nexus: { 400: '#6a8eff', 500: '#4c72ff' }, plasma: { 400: '#d946ef' }, cyber: { 400: '#00ffff', 500: '#00e5ff' } }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        body {
+            background: #040714;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .nexus-text {
+            background: linear-gradient(135deg, #4c72ff, #c026d3, #00e5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .style-chip {
+            border: 1px solid rgba(76, 114, 255, 0.3);
+            background: rgba(76, 114, 255, 0.08);
+            color: #6a8eff;
+            border-radius: 9999px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .style-chip:hover,
+        .style-chip.selected {
+            background: rgba(76, 114, 255, 0.25);
+            border-color: rgba(76, 114, 255, 0.7);
+            color: #fff;
+        }
+
+        .htmx-indicator {
+            display: none;
+        }
+
+        .htmx-request .htmx-indicator {
+            display: flex;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        input,
+        textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: rgba(76, 114, 255, 0.6);
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+        }
+
+        select option {
+            background: #040714;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-white min-h-screen p-8">
+
+    <!-- Back -->
+    <a href="/dashboard"
+        class="inline-flex items-center gap-2 text-gray-500 hover:text-white text-sm mb-8 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Command Center
+    </a>
+
+    <div class="max-w-4xl mx-auto">
+
+        <!-- Header -->
+        <div class="mb-10">
+            <div class="text-[10px] font-mono text-nexus-400 uppercase tracking-widest mb-3">Agent A · Double-Pass
+                Reasoning</div>
+            <h1 class="text-4xl font-black mb-3">🖼️ Image <span class="nexus-text">Architect</span></h1>
+            <p class="text-gray-500">Enter a raw business concept → Gemini 1.5 Pro refines it → Nano Banana Pro
+                generates your ad creative.</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="glass rounded-2xl p-8 mb-6">
+            <h2 class="text-lg font-bold mb-6">Describe Your Business Concept</h2>
+
+            <form id="imageForm" hx-post="/agents/image/generate" hx-target="#image-result" hx-swap="innerHTML"
+                hx-indicator="#thinking-indicator" class="space-y-6">
+
+                <div>
+                    <label class="text-sm text-gray-400 mb-2 block">Business Concept *</label>
+                    <textarea name="rawPrompt" rows="3" required
+                        placeholder="e.g., Premium organic coffee brand targeting millennials..."></textarea>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-400 mb-2 block">Visual Style</label>
+                    <div class="flex flex-wrap gap-2 mb-3" id="style-chips">
+                        <button type="button" class="style-chip selected" onclick="selectStyle(this, 'Cinematic')">🎬
+                            Cinematic</button>
+                        <button type="button" class="style-chip" onclick="selectStyle(this, 'Minimalist')">⬜
+                            Minimalist</button>
+                        <button type="button" class="style-chip" onclick="selectStyle(this, 'Cyberpunk')">🌆
+                            Cyberpunk</button>
+                        <button type="button" class="style-chip" onclick="selectStyle(this, 'Corporate')">💼
+                            Corporate</button>
+                        <button type="button" class="style-chip" onclick="selectStyle(this, 'Retro Vintage')">📻 Retro
+                            Vintage</button>
+                        <button type="button" class="style-chip" onclick="selectStyle(this, 'Photorealistic')">📷
+                            Photorealistic</button>
+                    </div>
+                    <input type="hidden" name="style" id="selectedStyle" value="Cinematic">
+                </div>
+
+                <!-- HTMX Loading Indicator -->
+                <div id="thinking-indicator"
+                    class="htmx-indicator hidden items-center gap-3 glass rounded-xl px-5 py-4 border border-nexus-500/50 bg-nexus-500/10">
+                    <svg class="spinner w-6 h-6 text-nexus-400" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    <div>
+                        <div class="text-nexus-400 font-bold text-sm">⚡ Nexus Agent is Reasoning...</div>
+                        <div class="text-gray-400 text-xs mt-0.5 animate-pulse">Consulting Gemini 1.5 Pro · Refining
+                            concepts</div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn"
+                    class="w-full bg-gradient-to-r from-nexus-500 to-plasma-500 text-white font-bold py-4 rounded-xl hover:opacity-90 hover:scale-[1.01] transition-all duration-200 text-sm tracking-wide shadow-lg shadow-nexus-500/20">
+                    ⚡ Activate Image Architect Agent
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Container (HTMX target) -->
+        <div id="image-result"></div>
+
+    </div>
+
+    <script>
+        function selectStyle(btn, style) {
+            document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('selectedStyle').value = style;
+        }
+    </script>
+</body>
+
+</html>

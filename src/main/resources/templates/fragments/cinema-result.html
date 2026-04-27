@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- ── Cinema Result Fragment ────────────────────────────────────────── -->
+    <div th:fragment="cinemaResult">
+
+        <!-- Success -->
+        <div th:if="${success}" class="glass rounded-2xl overflow-hidden border border-purple-500/30"
+            style="background:rgba(255,255,255,0.04); backdrop-filter:blur(24px);">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-mono text-purple-400 uppercase tracking-widest mb-1">Agent B · Scene
+                        Breakdown Complete</div>
+                    <h3 class="font-bold">Cinema Script — Director's Cut ✓</h3>
+                </div>
+                <span
+                    class="text-green-400 text-xs font-mono bg-green-500/10 px-3 py-1 rounded-full border border-green-500/30">SUCCESS</span>
+            </div>
+
+            <div class="p-6">
+                <!-- Script content rendered with preserved formatting -->
+                <div class="bg-black/30 rounded-xl p-6 border border-white/5 font-mono text-sm text-gray-300 leading-relaxed whitespace-pre-wrap overflow-x-auto max-h-[600px] overflow-y-auto"
+                    th:text="${result.assetUrl}">Script will appear here</div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="px-6 pb-6">
+                <div class="bg-black/20 rounded-xl p-4">
+                    <div class="text-[10px] uppercase tracking-widest text-gray-600 mb-2">Original Concept</div>
+                    <p class="text-gray-500 text-sm" th:text="${result.rawPrompt}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div th:if="${!success}" class="glass rounded-2xl p-6 border border-red-500/30">
+            <div class="text-red-400 font-semibold mb-2">⚠️ Cinema Producer Error</div>
+            <p class="text-gray-400 text-sm" th:text="${error}">An error occurred.</p>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

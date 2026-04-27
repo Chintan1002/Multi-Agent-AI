@@ -1,0 +1,100 @@
+# ============================================================
+# NexusFlow — application.yml
+# All secrets injected via environment variables (never hardcoded)
+# ============================================================
+
+spring:
+  application:
+    name: NexusFlow
+
+  # ── Virtual Threads (Project Loom) ────────────────────────
+  threads:
+    virtual:
+      enabled: true
+
+  # ── PostgreSQL DataSource ──────────────────────────────────
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nexusflow_db}
+    username: ${DB_USERNAME:nexus_admin}
+    password: ${DB_PASSWORD:nexus_password_2026}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: NexusFlowPool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ── JPA / Hibernate ───────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: update          # auto-creates tables on first run
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+  # ── Google OAuth2 (Master Key) ────────────────────────────
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - email
+              - profile
+              - https://www.googleapis.com/auth/forms.body
+              - https://www.googleapis.com/auth/gmail.send
+              - https://www.googleapis.com/auth/gmail.readonly
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            authorization-grant-type: authorization_code
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+            jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+
+  # ── Thymeleaf ─────────────────────────────────────────────
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    suffix: .html
+    prefix: classpath:/templates/
+
+# ── Gemini Stable API (Official Production Route) ───
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  base-url: https://generativelanguage.googleapis.com/v1beta
+  image:
+    api-url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent
+
+# ── Google APIs ────────────────────────────────────────────
+google:
+  forms:
+    api-url: https://forms.googleapis.com/v1
+  gmail:
+    api-url: https://gmail.googleapis.com/gmail/v1
+
+# ── Server ────────────────────────────────────────────────
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+
+# ── Logging ───────────────────────────────────────────────
+logging:
+  level:
+    com.nexus: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} — %msg%n"

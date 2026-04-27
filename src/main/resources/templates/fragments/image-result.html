@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <!-- ── Image Result Fragment ─────────────────────────────────────────── -->
+    <div th:fragment="imageResult">
+
+        <!-- Success -->
+        <div th:if="${success}" class="glass rounded-2xl overflow-hidden border border-nexus-500/30">
+            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-mono text-nexus-400 uppercase tracking-widest mb-1">Agent A · Generated
+                    </div>
+                    <h3 class="font-bold">Ad Creative — Double-Pass Complete ✓</h3>
+                </div>
+                <span
+                    class="text-green-400 text-xs font-mono bg-green-500/10 px-3 py-1 rounded-full border border-green-500/30">SUCCESS</span>
+            </div>
+
+            <!-- Generated Image -->
+            <div th:if="${result.assetUrl != null}" class="p-6">
+                <img th:src="${result.assetUrl}" alt="AI Generated Ad Creative"
+                    class="w-full rounded-xl shadow-2xl border border-white/10 mb-6"
+                    style="max-height:500px; object-fit:contain; background:#0a0a1a;"
+                    onerror="this.style.display='none'; document.getElementById('img-fallback').style.display='block'">
+                <div id="img-fallback" style="display:none" class="glass rounded-xl p-6 border border-yellow-500/30">
+                    <p class="text-yellow-400 text-sm">Image generated (base64 data too large to preview inline). Asset
+                        stored in history.</p>
+                </div>
+            </div>
+
+            <!-- Prompts breakdown -->
+            <div class="px-6 pb-6 space-y-4">
+                <div class="bg-black/20 rounded-xl p-4">
+                    <div class="text-[10px] uppercase tracking-widest text-gray-600 mb-2">Pass 1 — Gemini 1.5 Pro
+                        Refined Prompt</div>
+                    <p class="text-gray-300 text-sm leading-relaxed" th:text="${result.refinedPrompt}"></p>
+                </div>
+                <div class="bg-black/20 rounded-xl p-4">
+                    <div class="text-[10px] uppercase tracking-widest text-gray-600 mb-2">Original User Input</div>
+                    <p class="text-gray-500 text-sm" th:text="${result.rawPrompt}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div th:if="${!success}" class="glass rounded-2xl p-6 border border-red-500/30">
+            <div class="text-red-400 font-semibold mb-2">⚠️ Agent Error</div>
+            <p class="text-gray-400 text-sm" th:text="${error}">An error occurred.</p>
+            <p class="text-gray-600 text-xs mt-2">Check that your Gemini API key is valid and the token quota isn't
+                exceeded.</p>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

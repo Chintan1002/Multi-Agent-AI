@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusFlow — Cinema Producer Agent</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        body {
+            background: #040714;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .plasma-text {
+            background: linear-gradient(135deg, #d946ef, #6a8eff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .htmx-indicator {
+            display: none;
+        }
+
+        .htmx-request .htmx-indicator {
+            display: flex;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg)
+            }
+
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        input,
+        textarea,
+        select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: rgba(217, 70, 239, 0.6);
+        }
+
+        select option {
+            background: #040714;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-white min-h-screen p-8">
+
+    <a href="/dashboard"
+        class="inline-flex items-center gap-2 text-gray-500 hover:text-white text-sm mb-8 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Command Center
+    </a>
+
+    <div class="max-w-4xl mx-auto">
+        <div class="mb-10">
+            <div class="text-[10px] font-mono text-purple-400 uppercase tracking-widest mb-3">Agent B · Scene-by-Scene
+                Breakdown</div>
+            <h1 class="text-4xl font-black mb-3">🎬 Cinema <span class="plasma-text">Producer</span></h1>
+            <p class="text-gray-500">Describe your video concept → Gemini 1.5 Pro writes a complete professional script
+                with camera angles, lighting, and audio direction.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 mb-6">
+            <h2 class="text-lg font-bold mb-6">Your Video Concept</h2>
+
+            <form hx-post="/agents/cinema/produce" hx-target="#cinema-result" hx-swap="innerHTML"
+                hx-indicator="#cinema-indicator" class="space-y-6">
+
+                <div>
+                    <label class="text-sm text-gray-400 mb-2 block">Video Concept *</label>
+                    <textarea name="rawConcept" rows="4" required
+                        placeholder="e.g., 30-second commercial for an eco-friendly water bottle targeting Gen-Z athletes. Show action sports, sustainability message, strong CTA."></textarea>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-400 mb-2 block">Genre / Style</label>
+                    <select name="genre">
+                        <option value="Commercial">📺 Commercial Ad</option>
+                        <option value="Cinematic Drama">🎭 Cinematic Drama</option>
+                        <option value="Documentary">🎥 Documentary</option>
+                        <option value="Social Media Reel">📱 Social Media Reel</option>
+                        <option value="Corporate Explainer">💼 Corporate Explainer</option>
+                        <option value="Music Video">🎵 Music Video</option>
+                    </select>
+                </div>
+
+                <div id="cinema-indicator"
+                    class="htmx-indicator items-center gap-3 glass rounded-xl px-5 py-4 border border-purple-500/30">
+                    <svg class="spinner w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    <div>
+                        <div class="text-purple-400 font-semibold text-sm">🎬 Cinema Producer is Writing...</div>
+                        <div class="text-gray-500 text-xs mt-0.5">Gemini 1.5 Pro crafting your scene-by-scene script
+                            with camera angles and lighting specs</div>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full text-white font-bold py-4 rounded-xl hover:opacity-90 hover:scale-[1.01] transition-all duration-200 text-sm tracking-wide"
+                    style="background:linear-gradient(135deg,#d946ef,#6a8eff)">
+                    🎬 Activate Cinema Producer Agent
+                </button>
+            </form>
+        </div>
+
+        <div id="cinema-result"></div>
+    </div>
+</body>
+
+</html>
